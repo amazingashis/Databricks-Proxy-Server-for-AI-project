@@ -86,7 +86,11 @@ npm start
 Health check:
 
 ```bash
+# Unix/Linux/macOS
 curl http://127.0.0.1:8787/health
+
+# Windows PowerShell
+Invoke-RestMethod -Uri "http://127.0.0.1:8787/health"
 ```
 
 ## Verify Proxy Can Reach Databricks
@@ -94,6 +98,7 @@ curl http://127.0.0.1:8787/health
 Use a request body in the exact format your serving endpoint expects. Example test call:
 
 ```bash
+# Unix/Linux/macOS
 curl -X POST http://127.0.0.1:8787/v1/invocations \
 	-H "Content-Type: application/json" \
 	-d '{
@@ -102,6 +107,19 @@ curl -X POST http://127.0.0.1:8787/v1/invocations \
 		],
 		"max_tokens": 128
 	}'
+
+# Windows PowerShell
+$body = @{
+	messages = @(
+		@{ role = "user"; content = "Hello from local proxy" }
+	)
+	max_tokens = 128
+} | ConvertTo-Json -Depth 3
+
+Invoke-RestMethod -Uri "http://127.0.0.1:8787/v1/invocations" `
+	-Method POST `
+	-ContentType "application/json" `
+	-Body $body
 ```
 
 If this succeeds, Databricks sees only your machine/network egress IP.
@@ -131,7 +149,11 @@ In Databricks workspace admin settings:
 Find your current public IP:
 
 ```bash
+# Unix/Linux/macOS
 curl https://ifconfig.me
+
+# Windows PowerShell
+Invoke-RestMethod -Uri "https://ifconfig.me"
 ```
 
 If your ISP IP changes frequently, use a static egress/NAT gateway and allowlist that static IP.
