@@ -169,3 +169,50 @@ If your ISP IP changes frequently, use a static egress/NAT gateway and allowlist
 
 - GET /health
 - POST /v1/invocations
+
+## Troubleshooting
+
+### "connection to private IP is blocked" / SSRF Error
+
+If Cursor gives you `ssrf_blocked` or "connection to private IP is blocked" error, this means Cursor blocks localhost connections for security. Solutions:
+
+#### Solution 1: Use ngrok tunnel (Recommended)
+
+Install and use ngrok to expose your local proxy publicly:
+
+```bash
+# Install ngrok: https://ngrok.com/download
+# After installation and auth:
+
+ngrok http 8787
+```
+
+This gives you a public URL like `https://abc123.ngrok.io`. Configure Cursor to use:
+- Base URL: `https://abc123.ngrok.io` 
+- Path: `/v1/invocations`
+
+#### Solution 2: Deploy proxy to cloud
+
+Deploy the proxy to a cloud service (AWS EC2, Google Cloud, etc.) instead of running locally. Update your environment variables and configure Cursor to use the cloud URL.
+
+#### Solution 3: Use localhost bypass (if supported)
+
+Some versions of Cursor may accept these localhost alternatives:
+- `http://localhost:8787` (instead of 127.0.0.1)
+- `http://[::1]:8787` (IPv6 localhost)
+
+#### Solution 4: Edit hosts file (Advanced)
+
+Add a custom domain pointing to localhost in your hosts file:
+
+**Windows:** `C:\Windows\System32\drivers\etc\hosts`
+**macOS/Linux:** `/etc/hosts`
+
+Add line:
+```
+127.0.0.1 my-databricks-proxy.local
+```
+
+Then use `http://my-databricks-proxy.local:8787` in Cursor.
+
+**Security Note:** Solutions 1-2 expose your proxy to the internet. Ensure your Databricks token is secure and consider adding authentication to the proxy for production use.
