@@ -1,1 +1,111 @@
-# Databricks-Proxy-Server-for-AI-project
+# Databricks Proxy Server for AI Project
+
+Run AI calls through your own machine/network so Databricks only sees your IP (laptop NAT, office egress, or fixed NAT gateway), not Cursor cloud IPs.
+
+## Architecture
+
+Flow:
+
+Cursor -> localhost proxy -> Databricks serving endpoint
+
+## What You Need to Configure
+
+1. Databricks personal access token (PAT) with permission to invoke serving endpoints.
+2. Databricks endpoint URL (already known):
+
+	 https://dbc-9817e39812789.cloud.databricks.com/serving-endpoints/databricks-claude-sonnet-4-6/invocations
+
+3. Databricks IP Access List (allowlist) containing only your outbound public IP (or NAT gateway IP).
+4. Cursor configured to call your local proxy URL instead of Databricks directly.
+
+## Local Proxy Setup
+
+### 1) Install dependencies
+
+```bash
+npm install
+```
+
+### 2) Configure environment variables
+
+```bash
+cp .env.example .env
+```
+
+Then edit .env and set:
+
+- DATABRICKS_TOKEN=your_pat
+- DATABRICKS_ENDPOINT=your_databricks_invocations_url
+- HOST=127.0.0.1
+- PORT=8787
+
+### 3) Start proxy
+
+```bash
+npm start
+```
+
+Health check:
+
+```bash
+curl http://127.0.0.1:8787/health
+```
+
+## Verify Proxy Can Reach Databricks
+
+Use a request body in the exact format your serving endpoint expects. Example test call:
+
+```bash
+curl -X POST http://127.0.0.1:8787/v1/invocations \
+	-H "Content-Type: application/json" \
+	-d '{
+		"messages": [
+			{"role": "user", "content": "Hello from local proxy"}
+		],
+		"max_tokens": 128
+	}'
+```
+
+If this succeeds, Databricks sees only your machine/network egress IP.
+
+## Cursor Configuration
+
+Point Cursor at your local proxy URL:
+
+- Base URL: http://127.0.0.1:8787
+- Path used by client: /v1/invocations
+
+Resulting request target from Cursor should be:
+
+http://127.0.0.1:8787/v1/invocations
+
+The proxy injects Authorization: Bearer <DATABRICKS_TOKEN> server-side, so your token is not exposed in Cursor request payloads.
+
+## Databricks IP ACL Configuration
+
+In Databricks workspace admin settings:
+
+1. Enable IP access lists (if not already enabled).
+2. Add allowlist entry for only your outbound public IP/CIDR.
+3. Remove or avoid adding Cursor/cloud egress IP ranges.
+4. Keep your proxy host inside that allowed network path.
+
+Find your current public IP:
+
+```bash
+curl https://ifconfig.me
+```
+
+If your ISP IP changes frequently, use a static egress/NAT gateway and allowlist that static IP.
+
+## Production Notes
+
+- Keep this proxy private to localhost or trusted internal network.
+- Do not commit .env or tokens.
+- Rotate PAT regularly.
+- If Cursor runs on a different machine, bind HOST=0.0.0.0 and restrict with firewall rules to trusted source IPs only.
+
+## API Exposed by This Proxy
+
+- GET /health
+- POST /v1/invocations

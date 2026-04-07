@@ -1,0 +1,19 @@
+{
+  "name": "databricks-proxy-server-for-ai-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local proxy that forwards AI requests to Databricks serving endpoints from your own network/IP.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  }
+}
