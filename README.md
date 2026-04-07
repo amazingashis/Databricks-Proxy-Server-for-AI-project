@@ -20,6 +20,33 @@ Cursor -> localhost proxy -> Databricks serving endpoint
 
 ## Local Proxy Setup
 
+### 0) Prerequisites - Install Node.js
+
+If you get `npm: command not found` or `npm is not recognized`, install Node.js first:
+
+**Windows:**
+1. Download Node.js from https://nodejs.org (LTS version recommended)
+2. Run the installer and follow the setup wizard
+3. Restart your terminal/PowerShell after installation
+4. Verify installation: `node --version` and `npm --version`
+
+**macOS:**
+```bash
+# Using Homebrew (recommended)
+brew install node
+
+# Or download from https://nodejs.org
+```
+
+**Linux:**
+```bash
+# Ubuntu/Debian
+sudo apt update && sudo apt install nodejs npm
+
+# CentOS/RHEL
+sudo yum install nodejs npm
+```
+
 ### 1) Install dependencies
 
 ```bash
