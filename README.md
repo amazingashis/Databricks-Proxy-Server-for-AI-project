@@ -28,7 +28,18 @@ If you get `npm: command not found` or `npm is not recognized`, install Node.js 
 1. Download Node.js from https://nodejs.org (LTS version recommended)
 2. Run the installer and follow the setup wizard
 3. Restart your terminal/PowerShell after installation
-4. Verify installation: `node --version` and `npm --version`
+4. **Fix PowerShell execution policy** (if you get "running scripts is disabled" error):
+   ```powershell
+   # Option 1: Allow scripts for current user (recommended)
+   Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+   
+   # Option 2: Use Command Prompt instead of PowerShell
+   # Open cmd.exe instead of PowerShell
+   
+   # Option 3: Use npx prefix for one-time commands
+   npx --version
+   ```
+5. Verify installation: `node --version` and `npm --version`
 
 **macOS:**
 ```bash
